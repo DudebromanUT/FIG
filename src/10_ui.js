@@ -87,7 +87,7 @@ function drawLogo(canvas) {
 function buildStaticUI() {
   document.querySelectorAll('img.logo').forEach(i => { i.src = bmpURL(ART.logo, 1); });
   $('dead-face').src = bmpURL(ART.face[1][4].dead, 5);
-  $('maple-icon').src = bmpURL(ART.maple.frontBark, 2);
+  $('maple-icon').src = bmpURL(ART.maple.frontBark, ART.maple.frontBark.res ? 1 : 2);
   // bestiary and the Doom mapping
   const mons = Object.keys(MONS).map(k => { const d = MONS[k]; return `<div class="beast"><img alt="" src="${bmpURL(ART.spr[d.spr].walk[0], 2)}" class="${d.fuzz ? 'fuzz' : ''}"><div><b>${esc(d.name)}</b><small>DOOM: ${esc(d.doom)}</small><small>${d.hp} HP${d.boss ? ', BOSS' : ''}</small></div></div>`; }).join('');
   $('h-beasts').innerHTML = mons;
