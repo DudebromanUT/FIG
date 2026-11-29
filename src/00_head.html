@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FIG">
+<meta name="theme-color" content="#120b09">
+<title>FIG: The Welsh Terrier of Doom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, gleeful, a 3 a.m. house cat war; a Doom parody made for one family
+   IDEA: a 1993 shareware shooter box, reprinted for a gray tabby named Fig and her terrier
+   PICTURE: the family's own FIG poster as box art; the live house behind every menu; Fig's face in the status bar
+   COLOUR and TYPE: soot brown, blood red, tabby gray, kibble gold; Press Start 2P for labels, VT323 for reading
+   LAYOUT: full screen game; menus are one centered column of big thumb sized buttons */
+:root{color-scheme:dark;--bg:#120b09;--panel:#2a201b;--ink:#f4e6cf;--red:#ff4a3a;--gold:#ffd84a;--dim:#9a8b7c;--line:#0c0605;--hi:#5a4637;
+  --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0;font:22px/1.25 'VT323',ui-monospace,Menlo,Consolas,monospace}
+#screen{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;image-rendering:crisp-edges;display:block;background:#000}
+#melt{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;image-rendering:crisp-edges;z-index:1;pointer-events:none;display:none}
+#touch{position:fixed;inset:0;z-index:2;pointer-events:none;touch-action:none}
+#probe{position:fixed;left:0;top:0;padding:var(--st) var(--sr) var(--sb) var(--sl);visibility:hidden;pointer-events:none}
+.px,.btn,h1,h2,h3,label,.cb{font-family:'Press Start 2P',ui-monospace,Menlo,monospace;letter-spacing:.5px}
+/* ---------- menus ---------- */
+#ui{position:fixed;inset:0;z-index:5;pointer-events:none}
+.screen{display:none;position:absolute;inset:0;pointer-events:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:calc(var(--st) + 14px) calc(var(--sr) + 14px) calc(var(--sb) + 18px) calc(var(--sl) + 14px);
+  background:radial-gradient(120% 90% at 50% 40%,rgba(18,8,6,.35),rgba(10,4,3,.85))}
+.screen.on{display:flex;flex-direction:column;align-items:center;gap:14px}
+#s-play{background:none;pointer-events:none}
+.panel{width:min(760px,100%);background:linear-gradient(#33271f,#241b16);border:3px solid var(--line);box-shadow:inset 0 0 0 2px #4d3b2f,0 8px 0 rgba(0,0,0,.45);padding:18px clamp(12px,3vw,24px)}
+h1,h2{margin:0;color:var(--red);text-shadow:3px 3px 0 #000;font-size:clamp(16px,3.4vw,24px);line-height:1.3;text-wrap:balance;text-align:center}
+h3{margin:14px 0 8px;color:var(--gold);font-size:12px}
+p{margin:6px 0}
+.note{color:var(--dim);font-size:20px;text-align:center}
+img.logo{width:min(440px,74vw);height:auto;image-rendering:pixelated;filter:drop-shadow(0 6px 0 #000)}
+#s-start{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px 28px}
+.poster{height:min(84vh,760px);max-width:86vw;width:auto;object-fit:contain;border:3px solid #000;box-shadow:0 10px 0 rgba(0,0,0,.5),0 0 60px rgba(255,90,20,.25)}
+.startcopy{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:340px;text-align:center}
+.tag{color:var(--ink);font:11px/1.6 'Press Start 2P',monospace}
+body.portrait .poster{height:auto;width:min(86vw,420px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 18px;font-size:12px;color:var(--ink);text-transform:uppercase;text-align:center;cursor:pointer;
+  background:linear-gradient(#7a2c1e,#4a150d);border:3px solid #120604;box-shadow:inset 0 2px 0 #b5543a,inset 0 -3px 0 #2a0904,0 4px 0 rgba(0,0,0,.6);border-radius:2px}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 2px 0 #b5543a,0 2px 0 rgba(0,0,0,.6)}
+.padfocus{outline:3px solid var(--gold)!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(232,184,42,.28)}
+.btn:focus-visible,.epcard:focus-visible,.mapbtn:focus-visible,.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.primary{background:linear-gradient(#f0b42a,#b47410);color:#1a0c04;box-shadow:inset 0 2px 0 #ffe08a,inset 0 -3px 0 #7a4a08,0 4px 0 rgba(0,0,0,.6)}
+.btn.sel{outline:3px solid var(--gold)}
+.btn.big{width:100%;font-size:14px;min-height:58px}
+.btn.icon{min-width:50px;padding:0}
+.btn[hidden]{display:none}
+.menu{display:grid;gap:12px;width:min(420px,100%)}
+.row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.who{background:none;border:0;color:var(--gold);font:12px 'Press Start 2P',monospace;text-decoration:underline;cursor:pointer;min-height:44px}
+#s-start{cursor:pointer}
+.blink{color:var(--gold);font:14px 'Press Start 2P',monospace;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.2}}
+/* players, episodes, maps */
+.prow{display:flex;gap:8px}
+#p-form{display:flex;gap:8px;margin-top:12px}
+input[type=text]{flex:1;font:22px 'VT323',monospace;min-height:50px;padding:6px 12px;color:var(--ink);background:#140d0a;border:3px solid #000;box-shadow:inset 0 0 0 2px #4d3b2f;border-radius:0;-webkit-user-select:text;user-select:text}
+.epgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:10px}
+.epcard,.mapbtn{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px;color:var(--ink);background:#1c1410;border:3px solid #000;box-shadow:inset 0 0 0 2px #4d3b2f;cursor:pointer;font:20px 'VT323',monospace;min-height:56px}
+.epcard b,.mapbtn b{font:11px/1.5 'Press Start 2P',monospace;color:var(--gold)}
+.epcard i,.mapbtn i{font-style:normal;color:var(--dim)}
+.epcard.sel{box-shadow:inset 0 0 0 3px var(--gold)}
+.epcard.locked,.mapbtn.locked{opacity:.45;cursor:not-allowed}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px;margin-top:12px}
+.mapbtn{flex-direction:row;align-items:center;gap:12px}.mapbtn span{font:10px 'Press Start 2P',monospace;color:var(--red)}.mapbtn b{flex:1}
+.skills{display:grid;gap:10px}.btn.skill{justify-content:flex-start;font-size:11px}.btn.skill img{width:48px;height:56px;image-rendering:pixelated}
+.warn{color:var(--red);text-align:center;min-height:1.2em}
+/* story text */
+#x-body{white-space:pre-wrap;font-size:26px;line-height:1.3;min-height:6em;color:#f4e6cf;text-shadow:2px 2px 0 #000}
+/* tally */
+.tally .rows{display:grid;grid-template-columns:1fr auto;gap:6px 18px;margin:14px auto;width:min(420px,100%);font:14px 'Press Start 2P',monospace}
+.tally .rows span{color:var(--red)}.tally .rows b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.pts{width:min(420px,100%);margin:0 auto;display:grid;gap:4px}.pts div{display:flex;justify-content:space-between;gap:10px}.pts span{color:var(--dim)}
+.total{display:flex;justify-content:space-between;align-items:baseline;width:min(420px,100%);margin:10px auto;font:16px 'Press Start 2P',monospace;color:var(--gold)}
+.total b{font-size:clamp(20px,5vw,30px);text-shadow:3px 3px 0 #000;white-space:nowrap}
+.housemap{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.housemap span{width:38px;height:38px;display:grid;place-items:center;font:9px 'Press Start 2P',monospace;background:#1c1410;border:2px solid #000;color:var(--dim)}
+.housemap span.done{background:#4a160d;color:var(--ink)}.housemap span.here{background:var(--gold);color:#1a0c04;outline:2px solid #fff}
+#t-next{text-align:center;font:11px 'Press Start 2P',monospace;color:var(--gold);margin:8px 0}
+/* leaderboard */
+#b-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#b-tabs .btn{font-size:10px;min-height:44px}
+select{font:20px 'VT323',monospace;min-height:46px;color:var(--ink);background:#140d0a;border:3px solid #000;padding:4px 8px;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:22px;margin-top:10px}
+th{font:9px 'Press Start 2P',monospace;color:var(--dim);text-align:left;padding:6px 6px;border-bottom:2px solid #000}
+td{padding:6px;border-bottom:1px solid #3a2c24}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{color:var(--gold)}
+/* settings */
+#st-body{display:grid;grid-template-columns:minmax(0,10em) 1fr;gap:12px 14px;align-items:center}
+#st-body label{font-size:10px;color:var(--dim)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{font:10px 'Press Start 2P',monospace;min-height:44px;padding:8px 12px;color:var(--ink);background:#1c1410;border:3px solid #000;box-shadow:inset 0 0 0 2px #4d3b2f;cursor:pointer}
+.seg button.sel{background:var(--gold);color:#1a0c04;box-shadow:none}
+input[type=range]{width:100%;accent-color:var(--gold);min-height:44px}
+form.cheat{display:flex;gap:8px;margin-top:10px}
+/* help */
+.beasts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:8px}
+.beast{display:flex;gap:10px;align-items:center;background:#1c1410;border:2px solid #000;padding:8px}
+.beast img{width:72px;height:auto;image-rendering:pixelated;flex:none}.beast img.fuzz{opacity:.45;filter:blur(.6px)}
+.beast b{display:block;font:9px/1.5 'Press Start 2P',monospace;color:var(--gold)}.beast small{display:block;color:var(--dim);font-size:19px}
+.epmap{margin:8px 0}.epmap b{font:10px 'Press Start 2P',monospace;color:var(--gold)}.epmap small{display:block;color:var(--dim)}.epmap ol{margin:6px 0 0;padding-left:1.4em}.epmap i{color:var(--dim)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.keys b{font:10px 'Press Start 2P',monospace;color:var(--red)}
+.rotnote{display:none;color:var(--gold);text-align:center;font:12px 'Press Start 2P',monospace}
+body.portrait .rotnote{display:block}
+/* ---------- in game controls ---------- */
+#controls{position:fixed;inset:0;z-index:3;pointer-events:none}
+#controls.hidden{display:none}
+.cb{position:absolute;pointer-events:auto;touch-action:none;display:grid;place-items:center;color:#fff;font-size:10px;text-shadow:2px 2px 0 #000;border-radius:50%;cursor:pointer;border:3px solid rgba(255,230,210,.55);padding:0}
+.cb.down{transform:scale(.94);filter:brightness(1.3)}
+#b-fire{right:calc(var(--sr) + 22px);bottom:calc(17vh + 12px);width:96px;height:96px;font-size:12px;background:radial-gradient(circle at 40% 35%,rgba(255,96,64,.62),rgba(130,22,10,.6))}
+#b-maple{right:calc(var(--sr) + 30px);bottom:calc(17vh + 124px);width:86px;height:86px;background:conic-gradient(#e8892b calc(var(--p,0) * 1%),rgba(255,255,255,.16) 0);border-color:rgba(255,220,180,.45);overflow:hidden}
+#b-maple::before{content:'';position:absolute;inset:7px;border-radius:50%;background:rgba(40,14,6,.8)}
+#b-maple img{position:relative;width:44px;height:44px;image-rendering:pixelated;margin-top:-12px}
+#b-maple span{position:absolute;bottom:9px;font-size:7px}
+#b-maple.ready{border-color:#fff;animation:zp .45s ease-in-out infinite alternate}#b-maple.ready::before{background:rgba(170,40,10,.88)}
+#b-maple.active{border-color:#ff5a1a}#b-maple.active::before{background:rgba(200,50,10,.85)}
+@keyframes zp{to{transform:scale(1.12)}}
+#b-map,#b-pause{top:calc(var(--st) + 8px);width:56px;height:44px;border-radius:6px;background:rgba(30,12,8,.55);font-size:9px}
+#b-pause{left:calc(var(--sl) + 8px)}#b-map{left:calc(var(--sl) + 72px)}
+#wrail{position:absolute;top:calc(var(--st) + 8px);right:calc(var(--sr) + 8px);display:flex;gap:6px;pointer-events:auto;touch-action:none}
+#wrail button{position:relative;width:50px;height:44px;padding:0;background:rgba(30,12,8,.55);border:2px solid rgba(255,230,210,.35);border-radius:6px;display:grid;place-items:center;cursor:pointer}
+#wrail button.sel{border-color:var(--gold);background:rgba(120,70,10,.6)}
+#wrail img{width:40px;height:auto;max-height:30px;image-rendering:pixelated;object-fit:contain;pointer-events:none}
+#wrail span{position:absolute;left:3px;top:2px;font:8px 'Press Start 2P',monospace;color:var(--gold);pointer-events:none}
+#joy{position:absolute;left:0;top:0;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .15s}
+#joy.on{opacity:1}#knob{position:absolute;left:34px;top:34px;width:52px;height:52px;border-radius:50%;background:rgba(255,240,225,.55);border:2px solid rgba(0,0,0,.4)}
+#hint{position:absolute;left:50%;bottom:calc(17vh + 14px);transform:translateX(-50%);width:min(460px,60vw);text-align:center;padding:10px 12px;background:rgba(10,4,3,.72);border:2px solid #000;font-size:19px;opacity:0;transition:opacity .4s;pointer-events:none}
+#hint.on{opacity:1}#hint b{color:var(--gold)}
+body.lefty #b-fire{right:auto;left:calc(var(--sl) + 22px)}body.lefty #b-maple{right:auto;left:calc(var(--sl) + 30px)}
+@media (max-height:420px){#b-fire{width:84px;height:84px}#b-maple{width:76px;height:76px;bottom:calc(17vh + 104px)}}
+@media (max-height:480px){img.logo{width:auto;height:27vh}#s-title .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(640px,86vw)}#s-title .menu .row2{grid-column:1/-1;margin-top:0}#s-title .btn.big{padding-top:10px;padding-bottom:10px;margin:0}}
+@media (prefers-reduced-motion:reduce){#b-maple.ready,.blink{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="screen" aria-label="FIG game view"></canvas>
+<canvas id="melt" aria-hidden="true"></canvas>
+<div id="touch"></div>
+<div id="probe"></div>
+<div id="controls" class="hidden">
+  <div id="joy"><div id="knob"></div></div>
+  <button id="b-pause" class="cb" aria-label="Pause">II</button>
+  <button id="b-map" class="cb" aria-label="Map">MAP</button>
+  <div id="wrail"></div>
+  <button id="b-maple" class="cb" aria-label="Call Maple"><img id="maple-icon" alt=""><span id="maple-lbl">MAPLE</span></button>
+  <button id="b-fire" class="cb" aria-label="Fire">FIRE</button>
+  <div id="hint"><b>LEFT THUMB</b> moves. <b>RIGHT THUMB</b> looks. Hold <b>FIRE</b>. When it all goes wrong, call <b>THE STORY</b><span>The bugs and mice are not bad. The Gloom got into them. Every love beam knocks it out as green muck, and the creature floats off as a happy angel. You are setting them free.</span><b>STAIRS</b><span>Just walk. Fig climbs steps on her own and can hop down any ledge. A wall that is too tall with a floor on top is a lift: walk up to it and wait, or stand on it to ride down.</span><b>MAPLE</b>. Walk into the <b>EXIT</b> cat flap to finish.</div>
+</div>
+<div id="ui">
+  <section id="s-start" class="screen on">
+    <img class="poster" alt="FIG poster: Fig the gray tabby and Maple the Welsh terrier fighting flies, mice and spiders" src="%%POSTER%%">
+    <div class="startcopy">
+      <p class="tag">KNEE DEEP IN THE KIBBLE</p>
+      <p class="tag" style="color:var(--gold)">FIG FIGHTS SMART.<br>MAPLE IS WHAT HAPPENS WHEN SMART STOPS WORKING.</p>
+      <p class="blink">TAP TO START</p>
+      <p class="note">Sound on? Check the silent switch.</p>
+    </div>
+  </section>
+  <section id="s-title" class="screen">
+    <img class="logo" alt="FIG">
+    <button id="t-who" class="who"></button>
+    <div class="menu">
+      <button id="b-continue" class="btn big primary" hidden>CONTINUE</button>
+      <button id="b-new" class="btn big">NEW GAME</button>
+      <button id="b-board" class="btn big">LEADERBOARD</button>
+      <div class="row2"><button id="b-settings" class="btn">SETTINGS</button><button id="b-help" class="btn">HOW TO PLAY</button><button id="b-full" class="btn">FULL SCREEN</button></div>
+    </div>
+  </section>
+  <section id="s-player" class="screen">
+    <div class="panel"><h2>WHO'S PLAYING?</h2>
+      <div id="p-list" class="menu" style="margin:14px auto 0"></div>
+      <form id="p-form"><input id="p-name" type="text" maxlength="14" placeholder="Add a player" autocomplete="off" aria-label="New player name"><button class="btn" type="submit">ADD</button></form>
+      <div class="row2" style="margin-top:12px"><button id="p-edit" class="btn">EDIT LIST</button><button id="p-back" class="btn">BACK</button></div>
+    </div>
+  </section>
+  <section id="s-episode" class="screen">
+    <div class="panel"><h2>WHICH EPISODE?</h2><div id="e-list" class="epgrid" style="margin-top:12px"></div>
+      <h3>PICK A LEVEL</h3><div id="m-list" class="maps"></div>
+      <div class="row2" style="margin-top:14px"><button id="e-back" class="btn">BACK</button></div></div>
+  </section>
+  <section id="s-skill" class="screen">
+    <div class="panel"><h2>CHOOSE YOUR SKILL LEVEL</h2><div id="k-list" class="skills" style="margin-top:12px"></div><p id="k-warn" class="warn"></p>
+      <div class="row2"><button id="k-back" class="btn">BACK</button></div></div>
+  </section>
+  <section id="s-text" class="screen">
+    <div class="panel"><p id="x-body"></p><div class="row2"><button id="x-go" class="btn primary">CONTINUE</button></div></div>
+  </section>
+  <section id="s-play" class="screen"></section>
+  <section id="s-pause" class="screen">
+    <div class="panel"><h2>PAUSED</h2><p class="rotnote">TURN YOUR PHONE SIDEWAYS TO PLAY</p><p id="ps-stats" class="note"></p>
+      <div class="menu" style="margin:12px auto"><button id="ps-resume" class="btn big primary">RESUME</button><button id="ps-restart" class="btn big">RESTART LEVEL</button><button id="ps-board" class="btn big">LEADERBOARD</button><button id="ps-settings" class="btn big">SETTINGS</button><button id="ps-quit" class="btn big">QUIT TO TITLE</button></div>
+      <h3>CHEAT CODE</h3><form id="ps-cheat" class="cheat"><input id="ps-code" type="text" maxlength="16" placeholder="Try IDDQD" autocomplete="off" autocapitalize="characters" aria-label="Cheat code"><button class="btn" type="submit">ENTER</button></form><p id="ps-cheat-out" class="note"></p>
+    </div>
+  </section>
+  <section id="s-tally" class="screen">
+    <div class="panel tally"><h2 id="t-name"></h2><p class="note">FINISHED</p>
+      <div class="rows"><span>CAUGHT</span><b id="t-kills">0%</b><span>ITEMS</span><b id="t-items">0%</b><span>SECRETS</span><b id="t-secrets">0%</b><span>MISCHIEF</span><b id="t-mischief">0%</b><span>TIME</span><b id="t-time">0:00</b><span>PAR</span><b id="t-par">0:00</b></div>
+      <div id="t-pts" class="pts"></div>
+      <div class="total"><span>TOTAL</span><b id="t-total">0</b></div>
+      <p id="t-post" class="note"></p>
+      <div id="t-map" class="housemap"></div><div id="t-next"></div>
+      <div class="row2"><button id="t-go" class="btn primary">NEXT LEVEL</button><button id="t-board" class="btn">LEADERBOARD</button><button id="t-quit" class="btn">QUIT</button></div>
+    </div>
+  </section>
+  <section id="s-dead" class="screen" style="justify-content:center">
+    <div class="panel" style="text-align:center"><img id="dead-face" alt="" style="image-rendering:pixelated"><h2 id="d-msg">FIG NEEDS A NAP.</h2><p class="note">Try the level again with the stuff you had when it started.</p>
+      <div class="row2"><button id="d-retry" class="btn primary">TRY AGAIN</button><button id="d-quit" class="btn">QUIT</button></div></div>
+  </section>
+  <section id="s-board" class="screen">
+    <div class="panel"><h2>FAMILY LEADERBOARD</h2>
+      <div id="b-tabs" style="margin-top:12px"><button class="btn" data-tab="champs">CHAMPIONS</button><button class="btn" data-tab="map">BY LEVEL</button><button class="btn" data-tab="recent">RECENT</button></div>
+      <div style="text-align:center;margin-top:10px"><select id="b-mapsel" hidden aria-label="Level"></select></div>
+      <div id="b-body"></div><p id="b-status" class="note"></p>
+      <div class="row2"><button id="b-refresh" class="btn">REFRESH</button><button id="b-back" class="btn">BACK</button></div></div>
+  </section>
+  <section id="s-settings" class="screen">
+    <div class="panel"><h2>SETTINGS</h2><div id="st-body" style="margin-top:14px"></div>
+      <p id="st-sb" class="note" style="margin-top:14px"></p>
+      <h3>UNLOCK CODE</h3><form id="st-cheat" class="cheat"><input id="st-code" type="text" maxlength="16" placeholder="Parent code" autocomplete="off" autocapitalize="characters" aria-label="Unlock code"><button class="btn" type="submit">ENTER</button></form><p id="st-cheat-out" class="note"></p>
+      <div class="row2" style="margin-top:10px"><button id="st-players" class="btn">PLAYERS</button><button id="st-reset" class="btn">ERASE PROGRESS</button><button id="st-back" class="btn primary">DONE</button></div></div>
+  </section>
+  <section id="s-help" class="screen">
+    <div class="panel"><h2>HOW TO PLAY</h2>
+      <div class="keys" style="margin-top:12px"><b>MOVE</b><span>Left thumb anywhere on the left side. A stick appears under it.</span><b>LOOK</b><span>Drag your right thumb. You only turn left and right; aiming up and down is automatic, just like Doom.</span><b>FIRE</b><span>Hold it. Auto fire can do it for you (Settings).</span><b>WEAPONS</b><span>Tap the icons at the top right.</span><b>MAPLE</b><span>Fig fights smart. Maple is what happens when smart stops working. She is snoring upstairs, and her meter fills up when Fig gets hurt (a little with every catch, too). When it is full, tap MAPLE: the house shakes, something growls, and the Welsh Terrier of Doom arrives for 18 seconds of love beams and very rough playtime. Tap again to point her at the bug you are facing. If Fig drops to 25 health with the meter full, Maple comes on her own. Her catches are worth double.</span><b>DOORS</b><span>Walk into them. Colored doors need the matching bell.</span><b>SECRETS</b><span>Some walls slide open. If Maple barks at a wall, push it.</span><b>EXIT</b><span>Walk into the cat flap with the red EXIT sign.</span><b>KEYBOARD</b><span>WASD move, arrows turn, space fire, 1 to 7 weapons, Z calls Maple, Tab map, Esc pause. Game controllers work too.</span></div>
+      <h3>THE BUGS (EVERY DOOM MONSTER)</h3><div id="h-beasts" class="beasts"></div>
+      <h3>FIG'S ARSENAL (EVERY DOOM WEAPON)</h3><div id="h-weapons" class="beasts"></div>
+      <h3>STUFF TO GRAB (EVERY DOOM ITEM)</h3><div id="h-items" class="beasts"></div>
+      <h3>SKILL LEVELS</h3><ol id="h-skills"></ol>
+      <h3>THE HOUSE (EVERY DOOM LEVEL)</h3><div id="h-maps"></div>
+      <p class="note">Doom cheat codes work from the pause menu, like IDDQD and IDKFA. Cheaters don't make the leaderboard.</p>
+      <div class="row2"><button id="h-back" class="btn primary">BACK</button></div></div>
+  </section>
+  <section id="s-alert" class="screen" style="justify-content:center"><div class="panel"><p id="a-text"></p><div class="row2"><button id="a-ok" class="btn">OK</button></div></div></section>
+</div>
+<script>
