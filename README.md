@@ -1,4 +1,4 @@
-# FIG: The Welsh Terrier of Doom
+# FIG
 
 A family Doom for the iPad and iPhone. Fig, a gray tabby, frees a house full of flies, mice and spiders from the Gloom with love beams. Maple the Welsh terrier is what happens when strategy stops working.
 
