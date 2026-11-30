@@ -1,4 +1,4 @@
--- FIG: The Welsh Terrier of Doom
+-- FIG
 -- Family leaderboard table for Supabase.
 --
 -- Run once: Supabase dashboard > SQL Editor > New query > paste this whole file > Run.
@@ -31,7 +31,7 @@ create table if not exists public.fig_scores (
   game_version   text check (char_length(game_version) <= 20)
 );
 
-comment on table public.fig_scores is 'FIG: The Welsh Terrier of Doom. One row per finished level.';
+comment on table public.fig_scores is 'FIG. One row per finished level.';
 
 -- Row level security: on, with exactly two rules.
 alter table public.fig_scores enable row level security;

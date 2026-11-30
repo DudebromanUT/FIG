@@ -29,7 +29,9 @@ function buildSprites(cam) {
     if (ar < 0.75) b = ART.maple.back[M.moving ? M.frame : 0];
     else if (ar > 2.4) b = firing ? ART.maple.frontFire : M.barkAnim > 0 || M.poseT > 0 ? ART.maple.frontBark : ART.maple.front[M.moving ? M.frame : 0];
     else { b = firing ? ART.maple.sideFire[M.frame] : M.barkAnim > 0 ? ART.maple.sideBark : ART.maple.side[M.moving ? M.frame : 0]; flip = rel < 0; }
-    L.push({ x: M.x, y: M.y, z: 0, w: b.w / 64 * 1.15, h: b.h / 64 * 1.15, bmp: b, light: Math.max(0.7, lightAt(M.x, M.y)), flip });
+    // Maple is drawn sharper than the rest (b.res pixels for every classic one), at the same size in the house.
+    const k = 1.15 / (b.res || 1);
+    L.push({ x: M.x, y: M.y, z: 0, w: b.w / 64 * k, h: b.h / 64 * k, bmp: b, light: Math.max(0.7, lightAt(M.x, M.y)), flip });
   }
   for (const p of G.projs) { const b = sprOf(p.d.spr); L.push({ x: p.x, y: p.y, z: p.z - b.h / 128, w: b.w / 64, h: b.h / 64, bmp: b, light: 1, bright: !!p.d.bright, abs: true }); }
   for (const f of G.fx) { const fr = ART.spr[f.spr]; const k = Math.min(fr.length - 1, Math.floor(f.t / f.life * fr.length)); const b = fr[k]; const s = f.size; L.push({ x: f.x, y: f.y, z: f.z, w: s, h: s * b.h / b.w, bmp: b, light: 1, bright: true }); }

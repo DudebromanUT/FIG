@@ -414,55 +414,173 @@ function figFace(tier, expr, gore) {
 }
 
 // ---------- Maple, the Welsh Terrier of Doom (red eyes, collar tag, harness minigun) ----------
+// Drawn MAPLE_RES times sharper than the other sprites, after the cover art: a wiry tan coat with a black saddle, a
+// square head with a shaggy beard and folded ears, glowing red eyes, a red collar with her gold MAPLE tag, and the
+// minigun on her harness. Shapes are laid out in the old 1x units (so her size in the house is unchanged: see `res`,
+// used in 07_frame.js), then the coat is given hair at full detail.
+const MAPLE_RES = 3;
 const MAPLE_EYE = glow(hx('#ff2a1a')), GUN = hx('#7d848f'), GUND = hx('#4a4f58'), GUNL = hx('#b8c0cc'), BRASS = hx('#d8a93a');
+const M_TAN = C.tan, M_TANL = C.tanL, M_TAND = C.tanD, M_SAD = C.saddle, M_BEARD = hx('#e2b878'), M_COLLAR = hx('#8a1a12'), M_INK = hx('#1a120c');
+const MAPLE_FUR = new Set([M_TAN, M_TANL, M_TAND, M_SAD, M_BEARD].map(c => c >>> 0));
+
+// A painter that takes the old 1x coordinates and draws them MAPLE_RES times sharper.
+function mapleCanvas(w, h) {
+  const R = MAPLE_RES, b = new Bmp(w * R, h * R);
+  const p = {
+    b, R,
+    rect(x, y, ww, hh, c) { b.rect(x * R, y * R, ww * R, hh * R, c); return p; },
+    ell(x, y, rx, ry, c) { b.ell(x * R, y * R, rx * R, ry * R, c); return p; },
+    circ(x, y, r, c) { b.ell(x * R, y * R, r * R, r * R, c); return p; },
+    poly(pts, c) { b.poly(pts.map(q => [q[0] * R, q[1] * R]), c); return p; },
+    line(x0, y0, x1, y1, c, t = 1) { b.line(x0 * R, y0 * R, x1 * R, y1 * R, c, t * R); return p; },
+  };
+  return p;
+}
+
+// The wiry coat on the fur already drawn: tufts poking out past the edge (mostly downward), short strokes of darker and
+// lighter hair running at angle `ang`, and light from above.
+function wiryCoat(b, rng, ang) {
+  const W = b.w, H = b.h, d = b.d, fur = new Uint8Array(W * H);
+  for (let i = 0; i < d.length; i++) if (MAPLE_FUR.has(d[i] >>> 0)) fur[i] = 1;
+  const tufts = [];
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x; if (!fur[i]) continue;
+    for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) {
+      if (d[i + dy * W + dx]) continue;
+      if (rng() < (dy === 1 ? 0.5 : dy === 0 ? 0.25 : 0.15)) tufts.push([x, y, dx, dy, 1 + Math.floor(rng() * 3), d[i]]);
+    }
+  }
+  for (const [x, y, dx, dy, n, c] of tufts) {
+    for (let k = 1; k <= n; k++) {
+      const xx = x + dx * k + (k > 1 && rng() < 0.4 ? (rng() < 0.5 ? -1 : 1) : 0), yy = y + dy * k;
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) break;
+      const j = yy * W + xx; if (d[j]) break;
+      d[j] = c; fur[j] = 1;
+    }
+  }
+  const n = Math.round(W * H * 0.4), ca = Math.cos(ang), sa = Math.sin(ang);
+  for (let s = 0; s < n; s++) {
+    const x0 = Math.floor(rng() * W), y0 = Math.floor(rng() * H); if (!fur[y0 * W + x0]) continue;
+    const f = rng() < 0.6 ? 0.68 + rng() * 0.12 : 1.16 + rng() * 0.14, len = 2 + Math.floor(rng() * 4), wob = (rng() - 0.5) * 0.7;
+    for (let k = 0; k < len; k++) {
+      const x = Math.round(x0 + (ca - wob * sa) * k), y = Math.round(y0 + (sa + wob * ca) * k);
+      if (x < 0 || y < 0 || x >= W || y >= H) break;
+      const j = y * W + x; if (!fur[j]) break;
+      d[j] = shadeC(d[j], f);
+    }
+  }
+  for (let y = 0; y < H; y++) {
+    const f = 1.16 - 0.34 * y / H;
+    for (let x = 0; x < W; x++) { const j = y * W + x; if (fur[j]) d[j] = shadeC(d[j], f + (rng() - 0.5) * 0.06); }
+  }
+}
+
+// Her gold tag on the red collar, with MAPLE stamped on it (readable on the big ones, a glint on the small ones).
+function mapleTag(P, x, y, r) {
+  P.ell(x, y, r * 1.35, r, BRASS); P.ell(x - r * 0.3, y - r * 0.35, r * 0.5, r * 0.3, hx('#fff0b0'));
+  P.ell(x, y + r * 0.15, r * 0.9, r * 0.35, hx('#8a6416'));
+}
+
+// The minigun's barrels: a cluster of three with bands, lit from above.
+function mapleBarrels(P, x0, x1, y, h) {
+  const step = h / 3;
+  for (let i = 0; i < 3; i++) P.rect(x0, y + i * step, x1 - x0, step * 0.8, i === 1 ? GUND : GUNL);
+  for (let x = x0 + 1.5; x < x1 - 1; x += 3.5) P.rect(x, y - 0.3, 0.8, h + 0.6, GUND);
+  P.rect(x0 - 0.6, y - 0.4, 0.9, h + 0.8, hx('#2a2d33'));
+}
+
 function mapleSide(frame, bark, fire) {
-  const W = 50, H = 36;
-  const b = layer(W, H, b => {
-    const lp = frame ? 2.5 : -2.5, oy = 6;
-    b.rect(13 + lp, 19 + oy, 3.5, 10, C.tanD); b.rect(17 - lp, 19 + oy, 3.5, 10, C.tan); b.rect(32 - lp, 19 + oy, 3.5, 10, C.tanD); b.rect(36 + lp, 19 + oy, 3.5, 10, C.tan);
-    b.ell(26, 15 + oy, 14, 6.5, C.tan);
-    b.ell(28, 11.5 + oy, 12.5, 4.8, C.saddle); b.rect(17, 9 + oy, 23, 4, C.saddle);
-    b.line(39, 10 + oy, 41, 2 + oy, C.tan, 3.2);
-    b.ell(14, 15 + oy, 5.5, 6.5, C.tan);
-    b.rect(6, 4 + oy, 11, 10, C.tan); b.ell(11, 5 + oy, 5.5, 3.2, C.tan);
-    b.rect(2, 9 + oy, 8, 6, C.tanL); b.ell(5, 15.5 + oy, 4, 3, C.tanL);
-    b.circ(3, 9.5 + oy, 1.6, C.nose);
-    b.poly([[10, 2.5 + oy], [15.5, 3.5 + oy], [12, 9 + oy]], C.saddle);
-    b.rect(13, 12 + oy, 4, 3, hx('#8a1a12')); b.circ(15, 16 + oy, 1.4, BRASS);
-    b.circ(8.5, 7.2 + oy, 1.25, MAPLE_EYE); b.line(7, 5.4 + oy, 10.5, 5.6 + oy, C.tanL);
-    if (bark) { b.poly([[2, 13 + oy], [8, 13 + oy], [5, 18.5 + oy]], hx('#3a1010')); b.rect(3, 13 + oy, 2, 1, hx('#f4f0e0')); b.rect(6, 13 + oy, 1, 2, hx('#f4f0e0')); b.ell(5, 16.5 + oy, 1.5, 1, C.pink); }
-    b.noise(rngFor('maple' + frame), 0.16);
-    // minigun on the harness, barrels forward over her shoulder
-    b.line(18, 7, 20, 15, GUND, 1.5); b.line(30, 7, 29, 16, GUND, 1.5);
-    b.rect(14, 1, 20, 6, GUN); b.rect(14, 1, 20, 1, GUNL); b.rect(14, 6, 20, 1, GUND);
-    for (let i = 0; i < 3; i++) b.rect(2, 1.6 + i * 1.5, 12, 1, i === 1 ? GUND : GUNL);
-    b.rect(12, 0, 3, 7, GUND);
-    for (let i = 0; i < 6; i++) b.rect(31 + i * 2, 7 + (i % 2), 1, 2, BRASS);
-  }, hx('#1a120c'));
-  if (fire) { b.ell(2.5, 3.2, 3, 3.2, glow(hx('#ffd23a'))); b.ell(1.5, 3.2, 1.6, 1.7, glow(hx('#fff6c0'))); }
+  const W = 50, H = 36, P = mapleCanvas(W, H), b = P.b, oy = 6, lp = frame ? 2.5 : -2.5;
+  // legs, with shaggy furnishings at the bottom (the coat pass adds them), and paws
+  P.rect(13 + lp, 19 + oy, 3.6, 9.5, M_TAND); P.rect(17 - lp, 19 + oy, 3.6, 9.5, M_TAN); P.rect(32 - lp, 19 + oy, 3.6, 9.5, M_TAND); P.rect(36 + lp, 19 + oy, 3.6, 9.5, M_TAN);
+  for (const [x, c] of [[13 + lp, M_TAND], [17 - lp, M_TAN], [32 - lp, M_TAND], [36 + lp, M_TAN]]) P.ell(x + 1.8, 28.6 + oy, 2.5, 1.3, c);
+  // a deep chest and a tucked belly
+  P.ell(26, 15 + oy, 14, 6.5, M_TAN); P.ell(15, 15.5 + oy, 6.2, 7.2, M_TAN);
+  // the black saddle over her back, and her tail up and proud, black on top
+  P.ell(28.5, 11.5 + oy, 12.5, 4.6, M_SAD); P.rect(17, 9 + oy, 23.5, 4, M_SAD); P.ell(38, 12 + oy, 3, 3.4, M_SAD);
+  P.poly([[38, 12 + oy], [41.4, 11 + oy], [43.6, 3.4 + oy], [42.4, 2.6 + oy]], M_TAN); P.poly([[42.1, 5.4 + oy], [43.4, 4.6 + oy], [43.6, 3.4 + oy], [42.4, 2.6 + oy]], M_SAD);
+  // neck, and a long square Welsh terrier head
+  P.poly([[11, 3.5 + oy], [18.5, 6 + oy], [19.5, 13 + oy], [11, 14 + oy]], M_TAN);
+  P.rect(5.5, 3.5 + oy, 11.5, 9.5, M_TAN); P.ell(11.5, 4.2 + oy, 6, 2.8, M_TAN);
+  P.rect(1.4, 8 + oy, 9.5, 5.5, M_TANL);
+  // the beard: a shaggy fringe under the muzzle
+  P.poly([[1.4, 12.8 + oy], [10.5, 12.2 + oy], [9.5, 17.8 + oy], [7, 16.2 + oy], [5, 18.6 + oy], [3.2, 15.8 + oy], [1.6, 16.4 + oy]], M_BEARD);
+  // the folded ear, and a bushy brow
+  P.poly([[9.5, 2 + oy], [16.2, 3 + oy], [12.8, 8.8 + oy], [10, 6.2 + oy]], M_TAND); P.poly([[10, 2.2 + oy], [15.6, 3 + oy], [13, 5.2 + oy]], M_SAD);
+  P.poly([[5.2, 5 + oy], [11.2, 4.2 + oy], [10.6, 6.3 + oy], [5.8, 6.7 + oy]], M_BEARD);
+  wiryCoat(b, rngFor('maple' + frame + (bark ? 'b' : '') + (fire ? 'f' : '')), 0.5);
+  // face: nose, a glowing red eye under the brow, and a snarl when she barks or fires
+  P.ell(2.2, 8.7 + oy, 1.9, 1.6, C.nose); P.circ(1.8, 8.2 + oy, 0.5, hx('#5a5048'));
+  P.circ(8.3, 7.4 + oy, 1.3, MAPLE_EYE); P.circ(8.6, 7.1 + oy, 0.45, glow(hx('#ffd0b0')));
+  if (bark || fire) {
+    P.poly([[1.6, 12.4 + oy], [9.8, 12 + oy], [8, 16.2 + oy], [3.2, 16 + oy]], hx('#3a1010'));
+    for (const x of [2.4, 7.6]) P.poly([[x, 12.2 + oy], [x + 1.2, 12.2 + oy], [x + 0.6, 14.4 + oy]], hx('#f4f0e0'));
+    for (const x of [3.4, 6.6]) P.poly([[x, 16 + oy], [x + 1, 16 + oy], [x + 0.5, 14.4 + oy]], hx('#f4f0e0'));
+    P.ell(5.6, 15.2 + oy, 1.8, 0.9, C.pink);
+  } else P.line(2, 12.6 + oy, 9, 12.4 + oy, hx('#3a2418'), 0.5);
+  // the red collar and her gold tag
+  P.poly([[13.2, 9.6 + oy], [15, 9.8 + oy], [16.4, 15.4 + oy], [14.6, 15.4 + oy]], M_COLLAR); P.line(13.4, 9.8 + oy, 14.9, 15.2 + oy, hx('#c8382a'), 0.5);
+  mapleTag(P, 15.6, 17 + oy, 1.4);
+  // the minigun on her harness, barrels forward over her shoulder, and the brass ammunition belt
+  P.line(18, 7, 20, 15, GUND, 1.5); P.line(30, 7, 29, 16, GUND, 1.5); P.line(18.4, 7, 20.2, 14, GUNL, 0.5);
+  P.rect(14, 0.6, 20, 6.4, GUN); P.rect(14, 0.6, 20, 1.1, GUNL); P.rect(14, 6, 20, 1, GUND); P.rect(20, 1.8, 7, 3.4, GUND); P.rect(20.5, 2.2, 6, 1, hx('#5c626c'));
+  mapleBarrels(P, 2, 14, 1.4, 4.4); P.rect(12, 0, 3, 7.2, GUND); P.rect(12.3, 0.3, 0.8, 6.6, GUNL);
+  P.rect(31.5, 10.2, 5, 3.4, GUND); P.rect(31.5, 10.2, 5, 0.7, GUNL);
+  for (let i = 0; i < 5; i++) { const x = 30.6 + i * 0.9, y = 6.6 + i * 0.75; P.rect(x, y, 1.2, 1, BRASS); P.rect(x, y, 1.2, 0.35, hx('#fff0b0')); }
+  b.outline(M_INK).outline(M_INK);
+  if (fire) { P.ell(2.5, 3.6, 3.4, 3.6, glow(hx('#ffd23a'))); P.ell(1.5, 3.6, 1.8, 1.9, glow(hx('#fff6c0'))); }
+  b.res = MAPLE_RES;
   return b;
 }
+
 function mapleFront(frame, bark, fire) {
-  const W = 34, H = 34, cx = 16;
-  const b = layer(W, H, b => {
-    const lp = frame ? 1 : 0, oy = 2;
-    b.rect(cx - 7, 22 + oy + lp, 4, 9 - lp, C.tan); b.rect(cx + 3, 22 + oy + (1 - lp), 4, 9 - (1 - lp), C.tan);
-    b.ell(cx, 21 + oy, 9, 7, C.tan); b.ell(cx - 9, 17 + oy, 3, 5, C.saddle); b.ell(cx + 9, 17 + oy, 3, 5, C.saddle);
-    b.rect(cx - 7, 3 + oy, 14, 12, C.tan);
-    b.poly([[cx - 6, 3 + oy], [cx - 12, 5 + oy], [cx - 8, 11 + oy]], C.saddle); b.poly([[cx + 6, 3 + oy], [cx + 12, 5 + oy], [cx + 8, 11 + oy]], C.saddle);
-    b.circ(cx - 3.5, 8 + oy, 1.4, MAPLE_EYE); b.circ(cx + 3.5, 8 + oy, 1.4, MAPLE_EYE); b.line(cx - 6, 5.5 + oy, cx - 1.5, 6.8 + oy, C.saddle); b.line(cx + 6, 5.5 + oy, cx + 1.5, 6.8 + oy, C.saddle);
-    b.rect(cx - 5, 11 + oy, 10, 6, C.tanL); b.ell(cx, 17 + oy, 6, 4.5, C.tanL);
-    b.ell(cx, 11.5 + oy, 2.3, 1.7, C.nose);
-    if (bark) { b.ell(cx, 16 + oy, 3.4, 2.6, hx('#3a1010')); b.rect(cx - 3, 14 + oy, 1, 2, hx('#f4f0e0')); b.rect(cx + 2, 14 + oy, 1, 2, hx('#f4f0e0')); b.ell(cx, 17.5 + oy, 1.6, 1.1, C.pink); }
-    b.rect(cx - 6, 21 + oy, 12, 2, hx('#8a1a12')); b.circ(cx, 24.5 + oy, 1.5, BRASS);
-    b.noise(rngFor('maplef' + frame), 0.14);
-    b.rect(cx + 9, 6, 7, 8, GUN); b.rect(cx + 9, 6, 7, 1, GUNL); b.circ(cx + 12.5, 10, 3, GUND); for (const [ox, oyy] of [[-1, -1], [1, -1], [0, 1]]) b.px(cx + 12.5 + ox, 10 + oyy, hx('#141418'));
-  }, hx('#1a120c'));
-  if (fire) { b.circ(28.5, 10, 4.5, glow(hx('#ffd23a'))); b.circ(28.5, 10, 2.2, glow(hx('#fff6c0'))); }
+  const W = 34, H = 34, cx = 16, P = mapleCanvas(W, H), b = P.b, oy = 2, lp = frame ? 1 : 0;
+  // legs and chest
+  P.rect(cx - 7.2, 22 + oy + lp, 4.2, 9 - lp, M_TAN); P.rect(cx + 3, 22 + oy + (1 - lp), 4.2, 9 - (1 - lp), M_TAN);
+  P.ell(cx - 5.1, 31 + oy, 2.6, 1.3, M_TAN); P.ell(cx + 5.1, 31 + oy, 2.6, 1.3, M_TAN);
+  P.ell(cx - 8.4, 20 + oy, 2.6, 3.8, M_SAD); P.ell(cx + 8.4, 20 + oy, 2.6, 3.8, M_SAD); P.ell(cx, 21 + oy, 8.6, 7.2, M_TAN);
+  // a square head, folded ears, bushy brows
+  P.rect(cx - 7.2, 3 + oy, 14.4, 12, M_TAN); P.ell(cx, 3.6 + oy, 7, 2.4, M_TAN);
+  P.poly([[cx - 6.2, 2.6 + oy], [cx - 12.6, 4.6 + oy], [cx - 8.4, 11.4 + oy]], M_TAND); P.poly([[cx + 6.2, 2.6 + oy], [cx + 12.6, 4.6 + oy], [cx + 8.4, 11.4 + oy]], M_TAND);
+  P.poly([[cx - 6.4, 2.8 + oy], [cx - 11.4, 4.6 + oy], [cx - 8.2, 7.4 + oy]], M_SAD); P.poly([[cx + 6.4, 2.8 + oy], [cx + 11.4, 4.6 + oy], [cx + 8.2, 7.4 + oy]], M_SAD);
+  P.poly([[cx - 6.6, 5 + oy], [cx - 1, 6.4 + oy], [cx - 1.6, 7.6 + oy], [cx - 6.8, 7 + oy]], M_BEARD); P.poly([[cx + 6.6, 5 + oy], [cx + 1, 6.4 + oy], [cx + 1.6, 7.6 + oy], [cx + 6.8, 7 + oy]], M_BEARD);
+  // muzzle and the big shaggy beard
+  P.rect(cx - 5, 10.5 + oy, 10, 5.5, M_TANL);
+  P.poly([[cx - 6, 14 + oy], [cx + 6, 14 + oy], [cx + 5, 19.5 + oy], [cx + 2.5, 18 + oy], [cx, 20.5 + oy], [cx - 2.5, 18 + oy], [cx - 5, 19.5 + oy]], M_BEARD);
+  wiryCoat(b, rngFor('maplef' + frame + (bark ? 'b' : '') + (fire ? 'f' : '')), Math.PI / 2);
+  P.circ(cx - 3.6, 8.4 + oy, 1.45, MAPLE_EYE); P.circ(cx + 3.6, 8.4 + oy, 1.45, MAPLE_EYE);
+  P.circ(cx - 3.3, 8.1 + oy, 0.45, glow(hx('#ffd0b0'))); P.circ(cx + 3.9, 8.1 + oy, 0.45, glow(hx('#ffd0b0')));
+  P.ell(cx, 11.6 + oy, 2.5, 1.8, C.nose); P.circ(cx - 0.8, 11.1 + oy, 0.5, hx('#5a5048'));
+  if (bark || fire) {
+    P.ell(cx, 16.2 + oy, 3.8, 2.8, hx('#3a1010'));
+    for (const x of [-3, 2.2]) P.poly([[cx + x, 14 + oy], [cx + x + 0.9, 14 + oy], [cx + x + 0.45, 16.2 + oy]], hx('#f4f0e0'));
+    P.ell(cx, 17.8 + oy, 1.8, 1.1, C.pink);
+  }
+  P.rect(cx - 6.4, 21 + oy, 12.8, 2.2, M_COLLAR); P.rect(cx - 6.4, 21 + oy, 12.8, 0.6, hx('#c8382a'));
+  mapleTag(P, cx, 24.8 + oy, 1.7);
+  // the minigun over her shoulder, barrels toward you
+  P.rect(cx + 8.6, 5.6, 7.6, 8.6, GUN); P.rect(cx + 8.6, 5.6, 7.6, 1.2, GUNL); P.rect(cx + 8.6, 13.2, 7.6, 1, GUND);
+  P.circ(cx + 12.4, 10, 3.2, GUND); P.circ(cx + 12.4, 10, 2.4, hx('#3a3e46'));
+  for (const [ox, oyy] of [[-1.1, -1], [1.1, -1], [0, 1.2]]) P.circ(cx + 12.4 + ox, 10 + oyy, 0.6, hx('#141418'));
+  b.outline(M_INK).outline(M_INK);
+  if (fire) { P.circ(28.6, 10, 4.8, glow(hx('#ffd23a'))); P.circ(28.6, 10, 2.4, glow(hx('#fff6c0'))); }
+  b.res = MAPLE_RES;
   return b;
 }
+
 function mapleBack(frame) {
-  return layer(32, 32, b => { const lp = frame ? 1 : 0, oy = 2; b.rect(9, 21 + oy + lp, 4, 8 - lp, C.tan); b.rect(19, 21 + oy + (1 - lp), 4, 8 - (1 - lp), C.tan); b.ell(16, 18 + oy, 10, 7, C.tan); b.ell(16, 15 + oy, 9, 6, C.saddle); b.line(16, 10 + oy, 16, 1 + oy, C.tan, 3.2); b.rect(10, 6 + oy, 12, 6, C.tan); b.poly([[10, 6 + oy], [6, 9 + oy], [10, 11 + oy]], C.saddle); b.poly([[22, 6 + oy], [26, 9 + oy], [22, 11 + oy]], C.saddle); b.noise(rngFor('mapleb'), 0.14); b.rect(19, 9, 8, 6, GUN); b.rect(19, 9, 8, 1, GUNL); b.rect(21, 15, 4, 3, GUND); }, hx('#1a120c'));
+  const P = mapleCanvas(32, 32), b = P.b, lp = frame ? 1 : 0, oy = 2;
+  P.rect(9, 21 + oy + lp, 4.2, 8 - lp, M_TAN); P.rect(19, 21 + oy + (1 - lp), 4.2, 8 - (1 - lp), M_TAN);
+  P.ell(16, 18 + oy, 10.2, 7.2, M_TAN); P.ell(16, 15 + oy, 9.2, 6.2, M_SAD);
+  P.line(16, 10 + oy, 16, 1 + oy, M_TAN, 3.4); P.line(16, 9 + oy, 16, 1.6 + oy, M_SAD, 1.4);
+  P.rect(10, 6 + oy, 12, 6, M_TAN);
+  P.poly([[10, 6 + oy], [5.6, 9 + oy], [10, 11.4 + oy]], M_TAND); P.poly([[22, 6 + oy], [26.4, 9 + oy], [22, 11.4 + oy]], M_TAND);
+  wiryCoat(b, rngFor('mapleb' + frame), Math.PI / 2);
+  P.rect(10.5, 11.4 + oy, 11, 1.6, M_COLLAR);
+  P.rect(19, 9, 8.4, 6.4, GUN); P.rect(19, 9, 8.4, 1.1, GUNL); P.rect(21, 15, 4.4, 3, GUND);
+  b.outline(M_INK).outline(M_INK);
+  b.res = MAPLE_RES;
+  return b;
 }
 // the FIG logo, a paw print in the I
 function figLogo() {

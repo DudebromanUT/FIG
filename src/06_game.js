@@ -578,7 +578,7 @@ function addFx(spr, x, y, z, size, life, vz = 0) { G.fx.push({ spr, x, y, z, siz
 function updateFx(dt) { for (const f of G.fx) { f.t += dt; if (f.vz) f.z += f.vz * dt; } G.fx = G.fx.filter(f => f.t < f.life); }
 
 // ---------------------------------------------------------------- Maple, the Welsh Terrier of Doom
-// Fig fights strategically. Maple is what happens when strategy stops working.
+// Fig fights smart. Maple can't be stopped.
 const MAPLE_TIME = 18;
 function addMapleMeter(n) {
   if (G.mapleEvt || !G.P) return; const was = G.mapleMeter; G.mapleMeter = Math.min(100, G.mapleMeter + n);
