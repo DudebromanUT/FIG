@@ -48,10 +48,24 @@ async function postScore(t) {
 
 // ---------------------------------------------------------------- screens
 const UI = { screen: 'start', prev: 'title', epSel: 0, boardTab: 'champs', boardMap: 'E1M1', paused: false, textNext: null, tallyTimer: null };
+// ---- the Doom style menu cursor
+function menuCur(el, quiet) {
+  const box = el && el.closest ? el.closest('.dmenu') : null; if (!box || el.tagName !== 'BUTTON' || el.hidden) return false;
+  const old = box.querySelector('.dcur'); if (old === el) return true; if (old) old.classList.remove('dcur');
+  el.classList.add('dcur'); if (!quiet) sfx('menuMove'); return true;
+}
+function menuEnsure() {
+  document.querySelectorAll('.screen.on .dmenu, .dmenu').forEach(box => {
+    const cur = box.querySelector('.dcur'); if (cur && !cur.hidden && cur.offsetParent !== null) return; if (cur) cur.classList.remove('dcur');
+    const items = Array.from(box.querySelectorAll('button')).filter(b => !b.hidden && !b.dataset.del);
+    const pick = items.find(b => b.classList.contains('sel')) || items.find(b => b.id === 'b-continue') || items[0]; if (pick) pick.classList.add('dcur');
+  });
+}
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
   UI.screen = id;
   const playing = id === 'play';
+  if (!playing) menuEnsure();
   $('controls').classList.toggle('hidden', !playing); INPUT.enabled = playing; $('touch').style.pointerEvents = playing ? 'auto' : 'none';
   if (!playing) { INPUT.move = null; INPUT.look = null; INPUT.fire.clear(); showJoy(false); }
 }
@@ -138,6 +152,7 @@ function launchMap(id, carry) {
   STORE.runs[STORE.current] = { mapId: id, skill: G.skill, score: G.run.score, carry: G.run.carry, cheated: G.run.cheated, deaths: G.run.deaths };
   saveStore(); buildRail(); show('play'); UI.paused = false;
   if (typeof MUSIC !== 'undefined') MUSIC.set(G.def.arena ? 'boss' : 'level', [40, 42, 38, 37][G.def.ep]);
+  { const cr = typeof MUSIC_CREDITS !== 'undefined' && MUSIC_CREDITS[G.def.id], id = G.def.id; if (cr) setTimeout(() => { if (G.def && G.def.id === id && G.mode === 'play' && MIDIP.song) msg('MUSIC: ' + cr.replace(/["“”]/g, '').toUpperCase()); }, 3500); }
   if (!STORE.seenHint) { STORE.seenHint = true; saveStore(); $('hint').classList.add('on'); setTimeout(() => $('hint').classList.remove('on'), 6000); }
 }
 function alertBox(text) { $('a-text').textContent = text; show('alert'); }
@@ -244,7 +259,11 @@ function updateControls() {
   const lbl = ev ? 'GO PLAY' : G.mapleMeter >= 100 ? 'MAPLE!' : 'MAPLE'; if (mb._l !== lbl) { mb._l = lbl; $('maple-lbl').textContent = lbl; }
 }
 function wireUI() {
-  const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', e => { e.preventDefault(); if (typeof SFX !== 'undefined') { SFX.init(); sfx('click'); } fn(e); }); };
+  const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', e => { e.preventDefault(); if (typeof SFX !== 'undefined') { SFX.init(); sfx(/-back$|^ps-resume$/.test(id) ? 'menuBack' : 'menuSel'); } fn(e); }); };
+  // the cursor follows a finger, a mouse or the controller
+  for (const ev of ['pointerover', 'focusin']) document.addEventListener(ev, e => { const b = e.target && e.target.closest ? e.target.closest('.dmenu button') : null; if (b) menuCur(b); }, { passive: true });
+  try { document.documentElement.style.setProperty('--cur1', `url(${bmpURL(ART.face[1][0].idle, 2)})`); document.documentElement.style.setProperty('--cur2', `url(${bmpURL(ART.face[1][0].rage, 2)})`); } catch (e) {}
+  { const r1 = renderEpisodes, r2 = renderSkills, r3 = renderPlayers; renderEpisodes = function () { r1.apply(this, arguments); menuEnsure(); }; renderSkills = function () { r2.apply(this, arguments); menuEnsure(); }; renderPlayers = function () { r3.apply(this, arguments); menuEnsure(); }; }
   // click (not pointerdown) because Safari only lets sound start from a finished tap
   $('s-start').addEventListener('click', () => { SFX.init(); MUSIC.set('title', 40); goTitle(); });
   for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) document.addEventListener(ev, () => { if (SFX.ctx && SFX.ctx.state !== 'running') SFX.ctx.resume().catch(() => {}); }, { passive: true, capture: true });
@@ -256,10 +275,10 @@ function wireUI() {
   $('p-list').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { const n = STORE.players[+d.dataset.del]; if (STORE.players.length > 1) { STORE.players.splice(+d.dataset.del, 1); if (STORE.current === n) STORE.current = null; saveStore(); renderPlayers(); } return; } const b = e.target.closest('[data-i]'); if (b) { sfx('click'); pickPlayer(STORE.players[+b.dataset.i]); } });
   $('p-form').addEventListener('submit', e => { e.preventDefault(); const v = $('p-name').value.trim().slice(0, 14); if (!v) return; if (!STORE.players.includes(v)) STORE.players.push(v); $('p-name').value = ''; saveStore(); pickPlayer(v); });
   on('p-back', () => goTitle());
-  $('e-list').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b) return; UI.epSel = +b.dataset.e; sfx('click'); renderEpisodes(); });
-  $('m-list').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.classList.contains('locked')) return; UI.mapSel = b.dataset.m; sfx('click'); renderSkills(); show('skill'); });
+  $('e-list').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b) return; UI.epSel = +b.dataset.e; sfx('menuSel'); renderEpisodes(); });
+  $('m-list').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.classList.contains('locked')) return; UI.mapSel = b.dataset.m; sfx('menuSel'); renderSkills(); show('skill'); });
   on('e-back', () => goTitle());
-  $('k-list').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = +b.dataset.k; sfx('click'); if (SKILLS[k].nocheat && !UI.nmConfirm) { UI.nmConfirm = true; $('k-warn').textContent = 'ARE YOU SURE? THIS ONE IS NOT FAIR AT ALL. MAPLE IS HIDING UNDER THE BED. TAP IT AGAIN TO GO.'; return; } UI.nmConfirm = false; $('k-warn').textContent = ''; beginRun(UI.mapSel, k); });
+  $('k-list').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = +b.dataset.k; sfx('menuSel'); if (SKILLS[k].nocheat && !UI.nmConfirm) { UI.nmConfirm = true; $('k-warn').textContent = 'ARE YOU SURE? THIS ONE IS NOT FAIR AT ALL. MAPLE IS HIDING UNDER THE BED. TAP IT AGAIN TO GO.'; return; } UI.nmConfirm = false; $('k-warn').textContent = ''; beginRun(UI.mapSel, k); });
   on('k-back', () => { renderEpisodes(); show('episode'); });
   on('x-go', () => { if ($('x-body').textContent.length < (UI.textFull || '').length) { clearInterval(UI.textTimer); $('x-body').textContent = UI.textFull; return; } const f = UI.textNext; UI.textNext = null; if (f) f(); });
   on('ps-resume', resumeGame); on('ps-restart', () => { G.run.score = G.run.mapStartScore; launchMap(G.def.id, G.run.carry); }); on('ps-settings', () => { UI.setFrom = 'pause'; renderSettings(); show('settings'); }); on('ps-quit', () => goTitle());

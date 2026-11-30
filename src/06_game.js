@@ -350,6 +350,8 @@ function monTarget(m) {
   m.target = t; return t;
 }
 function updateMonster(m, dt) {
+  // Doom's A_Chase: an awake monster makes its noise now and then (3 in 256 per chase step), so you hear them before you see them
+  if (m.sighted && !m.dead && rnd() < 0.11 * dt) sfx(m.d.sight, m.x, m.y);
   { const tf = floorUnder(m.x, m.y, m.d.r * 0.8); m.fz = tf >= m.fz ? tf : Math.max(tf, m.fz - 5 * dt); }
   const d = m.d, sk = SKILLS[G.skill];
   if (m.dead) { m.deadT += dt; if (sk.respawn && m.deadT > 12 && !m.d.boss) tryRespawn(m); return; }
@@ -437,6 +439,7 @@ function killMonster(m, src) {
   G.corpses.push({ x: m.x, y: m.y, bmp: gore ? ART.corpse[d.gib] : ART.dust[d.gib], mon: m });
   spawnGore(m.x, m.y, d.fly ? m.z + 0.12 : 0.22, d.gib, d.boss ? 60 : d.hp >= 400 ? 26 : 14);
   sfx(gore ? 'splat' : 'poof', m.x, m.y);
+  { const g = d.gib; sfx(d.boss ? 'dieBoss' : g === 'mouse' ? (d.hp >= 100 ? 'dieMouseBig' : 'dieMouse') : g === 'mousebig' ? 'dieMouseBig' : g === 'spider' || g === 'spiderbig' ? 'dieSpider' : d.hp >= 100 ? 'dieFlyBig' : 'dieFly', m.x, m.y); }
   // the Gloom splats out as green muck, and the creature it was hiding floats up free
   { const big = d.boss ? 0.95 : d.hp >= 400 ? 0.62 : 0.4, z0 = d.fly ? m.z : 0.12; addFx('angel_' + d.spr, m.x, m.y, z0, big, 1.9, (0.9 - big * 0.55 - z0) / 1.9 + 0.12); for (let i = 0; i < (d.boss ? 9 : 3); i++) addFx('fx_heart', m.x + (rnd() - 0.5) * 0.5, m.y + (rnd() - 0.5) * 0.5, z0 + 0.15 + rnd() * 0.2, 0.1 + rnd() * 0.06, 0.7 + rnd() * 0.6, 0.35 + rnd() * 0.3); sfx('angel', m.x, m.y); }
   if (d.count !== false) G.stats.kills++;

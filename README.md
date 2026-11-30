@@ -2,7 +2,7 @@
 
 A family Doom for the iPad and iPhone. Fig, a gray tabby, frees a house full of flies, mice and spiders from the Gloom with love beams. Maple the Welsh terrier is what happens when strategy stops working.
 
-The whole game is one file, `index.html`. No server code, no libraries, no build step needed to play.
+The whole game is one file, `index.html` (about 2.5 MB with the music baked in). No server code, no libraries, no build step needed to play.
 
 ## Play it
 
@@ -34,6 +34,14 @@ You can skip step 3 by editing the same line near the top of the script inside `
 What the public key can do, enforced by `supabase.sql`: read scores and add a score. It cannot change or delete one. The table also rejects impossible rows (bad level ids, absurd scores, blank names, backdated times). A determined person with the public key could still post a made up score, which is normal for a browser game; delete it from the Supabase dashboard if it ever happens.
 
 Scores earned offline are queued on the device and sent the next time the leaderboard opens. Runs that used a cheat code are never posted.
+
+## Music
+
+The soundtrack is from the [Freedoom project](https://github.com/freedoom/freedoom), a free, openly licensed set of game data for the Doom engine. The 39 tracks in `music/` are its Phase 1 MIDI files (one per level, plus title, intermission and victory), unmodified. They are under the 3 clause BSD license in `music/FREEDOOM-LICENSE.txt`, and every composer is listed in `music/FREEDOOM-CREDITS-MUSIC.txt`. Keep both files with the music when you deploy. This is not the original Doom soundtrack, which is not free to use.
+
+Browsers cannot play MIDI, so `src/08b_midi.js` reads each file and performs it on a small built in synthesizer. It sounds like a chiptune band covering the songs, not like a real sound card.
+
+**Deploying:** nothing extra to do. `node build.js` bakes the tracks into `index.html`, with the Freedoom license and composer list in a comment at the top of the script, so the one file plays the music wherever it is hosted. The title screen shows a build stamp and FREEDOOM MUSIC ON in the bottom corner when it is working. (`NO_EMBED=1 node build.js` makes a small page that loads `music/*.mid` from the site instead.)
 
 ## How it relates to Doom
 
@@ -93,10 +101,12 @@ node tests/test_mapgen.js  # builds and validates all 36 levels
 node tests/autoplay.js     # an autopilot finishes all 36 levels in the real engine
 node tests/browser.js      # headless Chrome run with screenshots (needs Playwright and Chrome)
 node tests/music_probe.js  # measures music and effects loudness and how much sits above 200 Hz
+node tests/midi_menu.js    # Freedoom music loads and plays over local HTTP, menu screenshots
+node tests/sfx_probe.js    # plays each effect and measures its loudness
 node tests/gamepad.js      # menus and pause driven by a simulated controller
 node tests/supabase_e2e.js # leaderboard round trip against a local Postgres loaded with supabase.sql
 ```
 
 ## License
 
-Because the game rules are ported from the GPL release of the Doom source, this project is licensed under the GNU General Public License, version 2 (see `LICENSE.TXT`). Doom is a trademark of id Software; this is an unofficial fan project and is not affiliated with or endorsed by id Software or its owners.
+Because the game rules are ported from the GPL release of the Doom source, this project is licensed under the GNU General Public License, version 2 (see `LICENSE.TXT`). The music in `music/` is the Freedoom project's, under its own BSD license. Doom is a trademark of id Software; this is an unofficial fan project and is not affiliated with or endorsed by id Software or its owners.

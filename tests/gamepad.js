@@ -15,7 +15,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await press(13); await log('down (cursor appears)');
   await press(13); await log('down');
   await press(12); await log('up');
-  for (let i = 0; i < 6; i++) { const s = await st(); if (s.on === 's-play') break; if (s.on === 's-text') { await press(0); await log('A on story'); continue; } if (s.on === 's-episode') { for (let k = 0; k < 8 && !(await st()).cur.startsWith('E1M1'); k++) await press(13); await log('down to E1M1'); } await press(0); await log('A'); }
+  for (let i = 0; i < 6; i++) { const s = await st(); if (s.on === 's-play') break; if (s.on === 's-text') { await press(0); await log('A on story'); continue; } if (s.on === 's-episode') { for (let k = 0; k < 8 && !/^E1M\d/.test((await st()).cur); k++) await press(13); for (let k = 0; k < 4 && !(await st()).cur.startsWith('E1M1'); k++) await press(14); await log('down to E1M1'); } await press(0); await log('A'); }
   await sleep(500); await log('in game?');
   await press(9); await log('Start (pause)');
   await page.screenshot({ path: path.join(__dirname, '..', 'shots', 'pad_pause.png') });

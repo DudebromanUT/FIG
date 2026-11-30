@@ -50,7 +50,7 @@ body.portrait .poster{height:auto;width:min(86vw,420px)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 18px;font-size:12px;color:var(--ink);text-transform:uppercase;text-align:center;cursor:pointer;
   background:linear-gradient(#7a2c1e,#4a150d);border:3px solid #120604;box-shadow:inset 0 2px 0 #b5543a,inset 0 -3px 0 #2a0904,0 4px 0 rgba(0,0,0,.6);border-radius:2px}
 .btn:active{transform:translateY(2px);box-shadow:inset 0 2px 0 #b5543a,0 2px 0 rgba(0,0,0,.6)}
-.padfocus{outline:3px solid var(--gold)!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(232,184,42,.28)}
+.padfocus:not(.dmenu *){outline:3px solid var(--gold)!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(232,184,42,.28)}
 .btn:focus-visible,.epcard:focus-visible,.mapbtn:focus-visible,.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .btn.primary{background:linear-gradient(#f0b42a,#b47410);color:#1a0c04;box-shadow:inset 0 2px 0 #ffe08a,inset 0 -3px 0 #7a4a08,0 4px 0 rgba(0,0,0,.6)}
 .btn.sel{outline:3px solid var(--gold)}
@@ -139,7 +139,22 @@ body.portrait .rotnote{display:block}
 #hint.on{opacity:1}#hint b{color:var(--gold)}
 body.lefty #b-fire{right:auto;left:calc(var(--sl) + 22px)}body.lefty #b-maple{right:auto;left:calc(var(--sl) + 30px)}
 @media (max-height:420px){#b-fire{width:84px;height:84px}#b-maple{width:76px;height:76px;bottom:calc(17vh + 104px)}}
-@media (max-height:480px){img.logo{width:auto;height:27vh}#s-title .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(640px,86vw)}#s-title .menu .row2{grid-column:1/-1;margin-top:0}#s-title .btn.big{padding-top:10px;padding-bottom:10px;margin:0}}
+/* Doom's menus: no boxes, chunky red lettering, and a blinking head beside the selected line (Fig, where Doom has a skull) */
+.dmenu button[hidden]{display:none!important}
+#buildtag{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));font:15px 'VT323',monospace;color:#9a8b7c;text-shadow:1px 1px 0 #000;pointer-events:none}
+.dmenu{gap:2px!important;width:min(560px,100%);margin-left:auto;margin-right:auto}
+.dmenu.dmenu>button,.dmenu.dmenu>.prow>button.big{position:relative;display:flex;justify-content:flex-start;align-items:center;width:100%;min-height:40px;padding:6px 8px 6px 58px;margin:0;background:none!important;border:0!important;box-shadow:none!important;outline:0!important;text-align:left;
+  font:17px/1.2 'Press Start 2P',monospace;letter-spacing:1px;text-transform:uppercase;color:#d8261a;-webkit-text-fill-color:transparent;background:linear-gradient(#ff8a6a 0%,#ee3322 38%,#8a0f08 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;filter:drop-shadow(2px 2px 0 #000) drop-shadow(0 0 1px #000);transform:none!important}
+.dmenu.dmenu>button.dcur,.dmenu.dmenu>.prow>button.dcur{background:linear-gradient(#fff2c0 0%,#ffb02a 40%,#c0500a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.dmenu.dmenu>button.dcur::before{content:'';position:absolute;left:6px;top:50%;width:40px;height:40px;margin-top:-22px;background:var(--cur1) center/contain no-repeat;image-rendering:pixelated;animation:dcur .46s steps(1) infinite}
+@keyframes dcur{0%{background-image:var(--cur1)}50%{background-image:var(--cur2)}}
+.dmenu.dmenu>button.locked{filter:grayscale(1) brightness(.55) drop-shadow(2px 2px 0 #000)}
+.dmenu .epcard{flex-direction:column;align-items:flex-start;gap:2px}.dmenu .epcard b{font:inherit;color:inherit}.dmenu .epcard small{display:none}.dmenu .epcard i{font:16px 'VT323',monospace;letter-spacing:0;-webkit-text-fill-color:#9a8b7c}
+.dmenu .btn.skill img{display:none}.epgrid.dmenu{grid-template-columns:1fr}
+#s-title img.logo{margin-bottom:4px}#s-title .who{order:9;font-size:10px}
+#s-episode .panel,#s-skill .panel{background:rgba(8,4,3,.55);border:0;box-shadow:none}
+#s-episode h2,#s-skill h2,#s-pause h2{font-size:18px;color:#ee3322;text-shadow:2px 2px 0 #000}
+@media (max-height:480px){img.logo{width:auto;height:24vh}.dmenu.dmenu>button,.dmenu.dmenu>.prow>button.big{min-height:31px;font-size:14px;padding-top:3px;padding-bottom:3px}.dmenu.dmenu>button.dcur::before{width:30px;height:30px;margin-top:-17px}#s-title .who{min-height:26px}}
 @media (prefers-reduced-motion:reduce){#b-maple.ready,.blink{animation:none}}
 </style>
 </head>
@@ -170,12 +185,15 @@ body.lefty #b-fire{right:auto;left:calc(var(--sl) + 22px)}body.lefty #b-maple{ri
   <section id="s-title" class="screen">
     <img class="logo" alt="FIG">
     <button id="t-who" class="who"></button>
-    <div class="menu">
-      <button id="b-continue" class="btn big primary" hidden>CONTINUE</button>
+    <div class="menu dmenu">
       <button id="b-new" class="btn big">NEW GAME</button>
+      <button id="b-continue" class="btn big" hidden>CONTINUE</button>
+      <button id="b-settings" class="btn big">OPTIONS</button>
       <button id="b-board" class="btn big">LEADERBOARD</button>
-      <div class="row2"><button id="b-settings" class="btn">SETTINGS</button><button id="b-help" class="btn">HOW TO PLAY</button><button id="b-full" class="btn">FULL SCREEN</button></div>
+      <button id="b-help" class="btn big">READ THIS!</button>
+      <button id="b-full" class="btn big">FULL SCREEN</button>
     </div>
+    <div id="buildtag">BUILD %%BUILD%% <span id="mustag"></span></div>
   </section>
   <section id="s-player" class="screen">
     <div class="panel"><h2>WHO'S PLAYING?</h2>
@@ -185,12 +203,12 @@ body.lefty #b-fire{right:auto;left:calc(var(--sl) + 22px)}body.lefty #b-maple{ri
     </div>
   </section>
   <section id="s-episode" class="screen">
-    <div class="panel"><h2>WHICH EPISODE?</h2><div id="e-list" class="epgrid" style="margin-top:12px"></div>
+    <div class="panel"><h2>WHICH EPISODE?</h2><div id="e-list" class="epgrid dmenu" style="margin-top:12px"></div>
       <h3>PICK A LEVEL</h3><div id="m-list" class="maps"></div>
       <div class="row2" style="margin-top:14px"><button id="e-back" class="btn">BACK</button></div></div>
   </section>
   <section id="s-skill" class="screen">
-    <div class="panel"><h2>CHOOSE YOUR SKILL LEVEL</h2><div id="k-list" class="skills" style="margin-top:12px"></div><p id="k-warn" class="warn"></p>
+    <div class="panel"><h2>CHOOSE YOUR SKILL LEVEL</h2><div id="k-list" class="skills dmenu" style="margin-top:12px"></div><p id="k-warn" class="warn"></p>
       <div class="row2"><button id="k-back" class="btn">BACK</button></div></div>
   </section>
   <section id="s-text" class="screen">
@@ -199,7 +217,7 @@ body.lefty #b-fire{right:auto;left:calc(var(--sl) + 22px)}body.lefty #b-maple{ri
   <section id="s-play" class="screen"></section>
   <section id="s-pause" class="screen">
     <div class="panel"><h2>PAUSED</h2><p class="rotnote">TURN YOUR PHONE SIDEWAYS TO PLAY</p><p id="ps-stats" class="note"></p>
-      <div class="menu" style="margin:12px auto"><button id="ps-resume" class="btn big primary">RESUME</button><button id="ps-restart" class="btn big">RESTART LEVEL</button><button id="ps-board" class="btn big">LEADERBOARD</button><button id="ps-settings" class="btn big">SETTINGS</button><button id="ps-quit" class="btn big">QUIT TO TITLE</button></div>
+      <div class="menu dmenu" style="margin:12px auto"><button id="ps-resume" class="btn big">RESUME</button><button id="ps-restart" class="btn big">RESTART LEVEL</button><button id="ps-board" class="btn big">LEADERBOARD</button><button id="ps-settings" class="btn big">SETTINGS</button><button id="ps-quit" class="btn big">QUIT TO TITLE</button></div>
       <h3>CHEAT CODE</h3><form id="ps-cheat" class="cheat"><input id="ps-code" type="text" maxlength="16" placeholder="Try IDDQD" autocomplete="off" autocapitalize="characters" aria-label="Cheat code"><button class="btn" type="submit">ENTER</button></form><p id="ps-cheat-out" class="note"></p>
     </div>
   </section>

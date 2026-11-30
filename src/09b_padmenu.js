@@ -5,7 +5,7 @@
 const PADM = { prev: [], dir: null, rep: 0, cur: null, screen: null, used: false };
 function padSetCur(el) {
   if (PADM.cur && PADM.cur !== el) PADM.cur.classList.remove('padfocus');
-  PADM.cur = el; if (el) { el.classList.add('padfocus'); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  PADM.cur = el; if (el) { el.classList.add('padfocus'); menuCur(el, true); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 }
 function padTargets(scr) {
   return Array.from(scr.querySelectorAll('button, input, select, .epcard, .mapbtn')).filter(e => !e.disabled && !e.hidden && e.offsetParent !== null && e.getClientRects().length);
@@ -42,7 +42,7 @@ function padMenu(dt) {
         const cross = horiz ? Math.max(0, Math.max(r.top - r0.bottom, r0.top - r.bottom)) : Math.max(0, Math.max(r.left - r0.right, r0.left - r.right));
         const sc = main + cross * 3 + Math.abs(horiz ? ey - cy : ex - cx) * 0.05; if (sc < bs) { bs = sc; best = e; }
       }
-      if (best) { padSetCur(best); if (typeof sfx === 'function') sfx('click'); }
+      if (best) { padSetCur(best); if (!menuCur(best)) sfx('click'); }
     }
   }
   if (edge(0)) {
