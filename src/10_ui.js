@@ -146,6 +146,7 @@ function beginRun(mapId, skill) {
   if (mapId === 'E1M1') showText(INTRO_TEXT, () => launchMap(mapId, null)); else launchMap(mapId, null);
 }
 function launchMap(id, carry) {
+  if (!clockOk()) return;   // her screen-time clock from Book Dude (src/10b_clock.js)
   const pr = prog(); pr.reached[id] = true;
   startMelt();
   try { startMap(id, carry); } catch (e) { console.error(e); alertBox('That level failed to load: ' + e.message); goTitle(); return; }
@@ -164,7 +165,7 @@ function showText(text, next) {
 }
 // ---- pause
 function pauseGame() { if (G.mode !== 'play' || UI.screen !== 'play') return; UI.paused = true; show('pause'); const s = G.stats; $('ps-stats').textContent = `${G.def.id}: ${G.def.name}   CAUGHT ${s.kills}/${s.killsTotal}   ITEMS ${s.items}/${s.itemsTotal}   SECRETS ${s.secrets}/${s.secretsTotal}   POINTS ${Math.round(s.points).toLocaleString()}`; $('ps-cheat-out').textContent = ''; }
-function resumeGame() { UI.paused = false; show('play'); }
+function resumeGame() { if (!clockOk()) return; UI.paused = false; show('play'); }
 // ---- tally (Doom's intermission screen)
 function showTally() {
   const t = G.tally; show('tally'); if (typeof MUSIC !== 'undefined') MUSIC.set('tally');
