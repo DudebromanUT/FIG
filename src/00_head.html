@@ -156,6 +156,11 @@ body.lefty #b-fire{right:auto;left:calc(var(--sl) + 22px)}body.lefty #b-maple{ri
 #s-episode h2,#s-skill h2,#s-pause h2{font-size:18px;color:#ee3322;text-shadow:2px 2px 0 #000}
 @media (max-height:480px){img.logo{width:auto;height:24vh}.dmenu.dmenu>button,.dmenu.dmenu>.prow>button.big{min-height:31px;font-size:14px;padding-top:3px;padding-bottom:3px}.dmenu.dmenu>button.dcur::before{width:30px;height:30px;margin-top:-17px}#s-title .who{min-height:26px}}
 @media (prefers-reduced-motion:reduce){#b-maple.ready,.blink{animation:none}}
+/* Book Dude's screen-time clock (src/10b_clock.js): the time left next to MAP while she plays, a line on the title screen, and its own screen */
+#c-pill{position:absolute;top:calc(var(--st) + 8px);left:calc(var(--sl) + 136px);height:44px;box-sizing:border-box;display:flex;align-items:center;padding:0 10px;border-radius:6px;background:rgba(30,12,8,.55);border:3px solid rgba(255,230,210,.55);color:#fff;font:9px 'Press Start 2P',ui-monospace,Menlo,monospace;text-shadow:2px 2px 0 #000;pointer-events:none;white-space:nowrap}
+#c-pill[hidden]{display:none}#c-pill.warn{background:rgba(150,92,8,.82);border-color:var(--gold)}
+#s-title .tclock{order:10;margin:0;color:var(--gold);font:9px 'Press Start 2P',ui-monospace,Menlo,monospace;text-shadow:2px 2px 0 #000}
+#s-clock .panel{text-align:center}#s-clock .note{margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -167,6 +172,7 @@ body.lefty #b-fire{right:auto;left:calc(var(--sl) + 22px)}body.lefty #b-maple{ri
   <div id="joy"><div id="knob"></div></div>
   <button id="b-pause" class="cb" aria-label="Pause">II</button>
   <button id="b-map" class="cb" aria-label="Map">MAP</button>
+  <div id="c-pill" role="timer" aria-label="Screen time left" hidden></div>
   <div id="wrail"></div>
   <button id="b-maple" class="cb" aria-label="Call Maple"><img id="maple-icon" alt=""><span id="maple-lbl">MAPLE</span></button>
   <button id="b-fire" class="cb" aria-label="Fire">FIRE</button>
@@ -185,6 +191,7 @@ body.lefty #b-fire{right:auto;left:calc(var(--sl) + 22px)}body.lefty #b-maple{ri
   <section id="s-title" class="screen">
     <img class="logo" alt="FIG">
     <button id="t-who" class="who"></button>
+    <p id="t-clock" class="tclock" hidden></p>
     <div class="menu dmenu">
       <button id="b-new" class="btn big">NEW GAME</button>
       <button id="b-continue" class="btn big" hidden>CONTINUE</button>
@@ -258,6 +265,10 @@ body.lefty #b-fire{right:auto;left:calc(var(--sl) + 22px)}body.lefty #b-maple{ri
       <h3>THE HOUSE (EVERY DOOM LEVEL)</h3><div id="h-maps"></div>
       <p class="note">Doom cheat codes work from the pause menu, like IDDQD and IDKFA. Cheaters don't make the leaderboard.</p>
       <div class="row2"><button id="h-back" class="btn primary">BACK</button></div></div>
+  </section>
+  <section id="s-clock" class="screen" style="justify-content:center">
+    <div class="panel"><h2 id="c-title"></h2><p id="c-body" class="note"></p>
+      <div class="menu dmenu" style="margin:14px auto 0"><button id="c-back" class="btn big">BACK TO BOOK DUDE</button><button id="c-go" class="btn big" hidden>KEEP PLAYING</button><button id="c-other" class="btn big" hidden>SOMEONE ELSE IS PLAYING</button></div></div>
   </section>
   <section id="s-alert" class="screen" style="justify-content:center"><div class="panel"><p id="a-text"></p><div class="row2"><button id="a-ok" class="btn">OK</button></div></div></section>
 </div>

@@ -14,6 +14,16 @@ Open `index.html` in a browser, or host it:
 
 Hold the device sideways.
 
+## Screen time (Book Dude)
+
+On Maddy's iPad, FIG counts against her screen-time clock in [Book Dude](https://github.com/DudebromanUT/book-dude-next). Book Dude's Games tab opens FIG only while her clock is running, and passes the clock in the link (`src/10b_clock.js` lists what the link carries).
+
+- While it runs, the time left shows next to MAP, and on the title screen. At 5 minutes and again at 1, a message says to find a stopping place.
+- When it runs out, or a grown-up stops it, the level stops behind a THAT'S TIME screen with a button back to Book Dude. Her run is saved at the start of the level she was on, the way FIG always saves.
+- A grown-up pausing the clock pauses the game until they start it again.
+- Every 30 seconds FIG reads the newest alert on her ntfy topic (the one Book Dude's screen-time alerts and the Fig-o-Clock use), so a pause, more minutes or a stop from a grown-up's phone reaches it. With more time she keeps playing right where she was.
+- Once Book Dude has opened FIG with her clock, playing as her on that device without one asks her to open FIG from Book Dude. Anyone else in the family plays as always, and so does any device that has never had her clock (a grown-up's phone, a computer). If FIG is on her iPad's Home Screen as its own icon, remove it, so FIG opens from Book Dude.
+
 ## Family leaderboard (Supabase)
 
 Until this is set up, scores are saved on each device. To share one board across devices:
@@ -104,6 +114,7 @@ node tests/music_probe.js  # measures music and effects loudness and how much si
 node tests/midi_menu.js    # Freedoom music loads and plays over local HTTP, menu screenshots
 node tests/sfx_probe.js    # plays each effect and measures its loudness
 node tests/gamepad.js      # menus and pause driven by a simulated controller
+node tests/clock.js        # Book Dude's screen-time clock: time left, nudges, time's up, a grown-up's pause and more time
 node tests/supabase_e2e.js # leaderboard round trip against a local Postgres loaded with supabase.sql
 ```
 

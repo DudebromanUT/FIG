@@ -53,6 +53,7 @@ function boot() {
   initInput();
   buildStaticUI();
   wireUI();
+  clockStart();
   applySettings();
   onResize();
   window.addEventListener('resize', onResize); window.addEventListener('orientationchange', () => setTimeout(onResize, 200));
@@ -60,7 +61,7 @@ function boot() {
   window.addEventListener('online', () => SB.flush());
   SB.flush();
   show('start');
-  window.__Z = { SFX, MUSIC, MIDIP, G, R, STORE, SETTINGS, startMap, stepGame, renderGame, genMap, mapDef, EPISODES, cheat, show, launchMap, beginRun, showTally, UI, INPUT, ART, pollInput };
+  window.__Z = { SFX, MUSIC, MIDIP, G, R, STORE, SETTINGS, startMap, stepGame, renderGame, genMap, mapDef, EPISODES, cheat, show, launchMap, beginRun, showTally, UI, INPUT, ART, pollInput, CLOCK, clockTick, clockLook };
   requestAnimationFrame(frame);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
